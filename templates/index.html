@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Project Assistant{% endblock %}
+{% block content %}
+<section class="hero">
+  <div><p class="eyebrow">YOUR WORKSPACE</p><h1>Make progress, <span>one task at a time.</span></h1>
+  <p class="muted">Keep your projects organized and see what needs attention.</p></div>
+  <a class="button" href="{{ url_for('new_project') }}">＋ Create a project</a>
+</section>
+<section class="stats">
+  <article class="stat-card"><span class="stat-label">Projects</span><strong>{{ totals.projects }}</strong></article>
+  <article class="stat-card"><span class="stat-label">Total tasks</span><strong>{{ totals.tasks }}</strong></article>
+  <article class="stat-card"><span class="stat-label">Tasks completed</span><strong>{{ totals.completed }}</strong></article>
+</section>
+<div class="section-heading"><div><p class="eyebrow">OVERVIEW</p><h2>Your projects</h2></div><span class="muted">{{ projects|length }} total</span></div>
+{% if projects %}
+  <section class="project-grid">
+    {% for project in projects %}
+      {% set progress = (project.completed_count / project.task_count * 100)|round|int if project.task_count else 0 %}
+      <article class="project-card">
+        <div class="card-top"><span class="status status-{{ project.status|lower|replace(' ', '-') }}">{{ project.status }}</span><span class="muted small">{{ project.created_at[:10] }}</span></div>
+        <h3><a href="{{ url_for('project_detail', project_id=project.id) }}">{{ project.name }}</a></h3>
+        <p class="description">{{ project.description or "No description yet. Open this project to add details and tasks." }}</p>
+        <div class="progress-meta"><span>{{ project.completed_count }} of {{ project.task_count }} tasks</span><strong>{{ progress }}%</strong></div>
+        <div class="progress"><span style="width: {{ progress }}%"></span></div>
+        <a class="text-link" href="{{ url_for('project_detail', project_id=project.id) }}">Open project →</a>
+      </article>
+    {% endfor %}
+  </section>
+{% else %}
+  <section class="empty-state"><div class="empty-icon">✦</div><h3>Your workspace is ready</h3><p class="muted">Create your first project, then add tasks to track your progress.</p><a class="button" href="{{ url_for('new_project') }}">Create your first project</a></section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if project else 'New' }} project · Project Assistant{% endblock %}
+{% block content %}
+<div class="form-wrap">
+  <a class="back-link" href="{{ url_for('project_detail', project_id=project.id) if project else url_for('index') }}">← Back</a>
+  <p class="eyebrow">PROJECT DETAILS</p>
+  <h1>{{ 'Edit project' if project else 'Create a project' }}</h1>
+  <p class="muted">Give your work a name and a little context.</p>
+  <form method="post" class="panel form-panel">
+    <label for="name">Project name <span class="required">*</span></label>
+    <input id="name" name="name" maxlength="100" required placeholder="e.g. Website redesign" value="{{ project.name if project else '' }}">
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="4" maxlength="1000" placeholder="What are you working on?">{{ project.description if project else '' }}</textarea>
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      {% for value in ['Planning', 'In progress', 'Completed'] %}
+        <option value="{{ value }}" {% if project and project.status == value %}selected{% endif %}>{{ value }}</option>
+      {% endfor %}
+    </select>
+    <div class="form-actions"><a class="button button-ghost" href="{{ url_for('index') }}">Cancel</a><button class="button" type="submit">{{ 'Save changes' if project else 'Create project' }}</button></div>
+  </form>
+</div>
+{% endblock %}
